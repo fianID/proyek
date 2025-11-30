@@ -1,0 +1,47 @@
+<script>
+document.getElementById("getData").addEventListener("click", async () => {
+  const url = document.getElementById("link").value;
+  const resultBox = document.getElementById("result");
+
+  if (!url.includes("pinterest.com")) {
+    resultBox.innerHTML = "<p style='color:red;'>Link tidak valid!</p>";
+    return;
+  }
+
+  resultBox.innerHTML = "Processing...";
+
+  try {
+    const api = `https://pinterestvideodownloader.com/api/?url=${encodeURIComponent(url)}`;
+    const res = await fetch(api);
+    const data = await res.json();
+
+    if (!data || !data.media || !data.media.url) {
+      resultBox.innerHTML = "<p style='color:red;'>Gagal mengambil data!</p>";
+      return;
+    }
+
+    const mediaUrl = data.media.url;
+
+    // Cek tipe (gambar atau video)
+    const isVideo = mediaUrl.includes(".mp4");
+
+    resultBox.innerHTML = `
+      ${isVideo ? `<video src="${mediaUrl}" controls width="100%"></video>` 
+                : `<img src="${mediaUrl}" style="width:100%; border-radius:10px;">`}
+      <br><br>
+      <a href="${mediaUrl}" download class="btn" style="
+        display:block;
+        padding:10px;
+        background:red;
+        color:white;
+        text-align:center;
+        border-radius:10px;
+        text-decoration:none;"
+      >Download</a>
+    `;
+  
+  } catch (err) {
+    resultBox.innerHTML = "<p style='color:red;'>Terjadi kesalahan!</p>";
+  }
+});
+</script>
